@@ -15,8 +15,6 @@
             const body = document.getElementById('iuxb');
             const descriptionText = document.getElementById('iqe0x');
             const links = document.querySelectorAll('#itawb a');
-            const canvas = document.getElementById('contourCanvas');
-            const ctx = canvas.getContext && canvas.getContext('2d');
 
             const pastelColors = ['#f3d5b5', '#d5e1df', '#CD7384FF', '#d1c4e9', '#ffcccb', '#d0f0c0', '#add8e6', '#ffdab9', '#e6e6fa'];
             
@@ -53,82 +51,6 @@
                "Lacus maecenas ligula nisl arcu ipsum nam ornare primis commodo in dignissim fringilla. Dui laoreet montes sed tempor proin tortor luctus aliquam potenti per taciti non. Arcu mollis pulvinar magna massa convallis mollis posuere molestie mauris dapibus eleifend parturient. Senectus lacus mollis blandit mollis risus nec sociis erat mollis morbi proin consequat. Scelerisque hac platea in consequat fermentum hendrerit erat et sociosqu venenatis sit justo. Praesent ultrices mollis himenaeos pharetra diam eleifend egestas orci malesuada suscipit adipiscing natoque. Fusce turpis netus auctor ligula condimentum quis malesuada urna nascetur ipsum rutrum himenaeos. Fringilla sit tempor laoreet nec vestibulum nunc nisi platea integer commodo nam dictumst. Rutrum volutpat mi sagittis risus ullamcorper vestibulum ipsum dignissim sociis molestie arcu quam. Commodo varius condimentum pellentesque per nulla sem est etiam imperdiet vulputate dapibus ligula."
             ];
 
-            // Canvas setup for contour drawing
-            function resizeCanvas() {
-               const dpr = window.devicePixelRatio || 1;
-               canvas.width = Math.floor(window.innerWidth * dpr);
-               canvas.height = Math.floor(window.innerHeight * dpr);
-               canvas.style.width = window.innerWidth + 'px';
-               canvas.style.height = window.innerHeight + 'px';
-               if (ctx && ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-            resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
-
-            // Simple smooth noise generator using sin layers (no external libs)
-            function layeredNoise(x, freq, phase, amp) {
-               return Math.sin(x * freq + phase) * amp + Math.sin(x * (freq * 0.55) + phase * 1.7) * (amp * 0.45);
-            }
-
-            // Draw layered contour-like lines across the canvas
-            function drawContours({seed = 0, lineCount = 28, spacing = 22, amplitude = 16, strokeWidth = 1.2} = {}) {
-               if (!ctx) return;
-               const w = canvas.width / (window.devicePixelRatio || 1);
-               const h = canvas.height / (window.devicePixelRatio || 1);
-               ctx.clearRect(0, 0, canvas.width, canvas.height);
-               ctx.lineWidth = strokeWidth;
-               ctx.strokeStyle = 'rgba(255,255,255,0.96)';
-               ctx.lineJoin = 'round';
-               ctx.lineCap = 'round';
-
-               const margin = Math.max(24, spacing);
-               const freqBase = 0.012 + (seed % 10) * 0.002;
-
-               for (let i = 0; i < lineCount; i++) {
-                  const t = i / Math.max(1, lineCount - 1);
-                  const yBase = margin + t * (h - margin * 2);
-                  ctx.beginPath();
-                  const steps = Math.max(80, Math.floor(w / 6));
-                  for (let s = 0; s <= steps; s++) {
-                     const x = (s / steps) * w;
-                     const noise = layeredNoise(x, freqBase + t * 0.02, seed * 0.6 + t * 2.1, amplitude * (1 - t * 0.75));
-                     const y = yBase + noise;
-                     if (s === 0) ctx.moveTo(x, y);
-                     else ctx.lineTo(x, y);
-                  }
-                  ctx.stroke();
-               }
-            }
-
-            // Animation control so contours gently shift while hovered
-            let animating = false;
-            let seedOffset = 0;
-            function startAnimating() {
-               if (animating) return;
-               animating = true;
-               seedOffset = Math.random() * 1000;
-               requestAnimationFrame(animLoop);
-            }
-            function animLoop() {
-               if (!animating) return;
-               drawContours({seed: seedOffset});
-               seedOffset += 0.6;
-               requestAnimationFrame(animLoop);
-            }
-            function stopAnimating() {
-               animating = false;
-               if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
-
-            function showContours() {
-               canvas.style.display = 'block';
-               startAnimating();
-            }
-            function hideContours() {
-               stopAnimating();
-               canvas.style.display = 'none';
-            }
-
             // Preserve original HTML so bold markup returns after hover
             const originalDescription = descriptionText.innerHTML;
 
@@ -141,29 +63,20 @@
                      } else {
                         descriptionText.textContent = hoverTexts[index];
                      }
-                     // If this is the specific link, show contour drawing
-                     if (link.id === 'i3xlg') {
-                        showContours();
-                     }
                });
 
                link.addEventListener('mouseout', () => {
                      body.style.backgroundColor = '#b8dac5'; // Original color
                      // Restore original HTML (including <b> tags)
                      descriptionText.innerHTML = originalDescription;
-                     if (link.id === 'i3xlg') {
-                        hideContours();
-                     }
                });
             });
          });
 
       </script>
    </head>
-   <canvas id="contourCanvas"
-  style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:none;"></canvas>
    <body id="iuxb">
-   <div id="iyv1" style="position:relative;z-index:2;">
+      <div id="iyv1">
          <div id="i9r3"><span id="i7r7">Hello I am Kıvanç Başak&nbsp;</span></div>
 <div id="ilsj">
   <span id="iqe0x">
