@@ -207,18 +207,8 @@
                         body.style.backgroundColor = '#CD7384FF';
                         overlay.style.display = 'block';
                         loadAndRenderContours();
-                     }
-               });
-
-               link.addEventListener('mouseout', () => {
-                     body.style.backgroundColor = '#b8dac5'; // Original color
-                     // Restore original HTML (including <b> tags)
-                     descriptionText.innerHTML = originalDescription;
-
-                     if (index === 2) {
+                     } else {
                         overlay.style.display = 'none';
-                        // optionally clear overlay contents to save memory
-                        // overlay.innerHTML = '';
                      }
                });
             });
