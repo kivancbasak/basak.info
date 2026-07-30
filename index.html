@@ -125,6 +125,7 @@ Turkish (Native) · English (Proficient) · German (A2)
             async function showCV() {
                const container = document.getElementById('ilsj');
                container.style.overflowY = 'auto';
+               drawingSvg.style.display = 'none';
                descriptionText.innerHTML = '<i>Loading...</i>';
                const driveContent = await fetchCVFromDrive();
                descriptionText.innerHTML = driveContent || cvFallbackHTML;
@@ -148,6 +149,112 @@ Turkish (Native) · English (Proficient) · German (A2)
                zIndex: '0'
             });
             document.body.insertBefore(overlay, document.body.firstChild);
+
+            const drawingSvg = document.createElementNS(svgNS, 'svg');
+            drawingSvg.id = 'drawingOverlay';
+            drawingSvg.setAttribute('viewBox', '0 0 200 400');
+            Object.assign(drawingSvg.style, {
+               position: 'fixed',
+               right: '5vw',
+               top: '50%',
+               transform: 'translateY(-50%)',
+               width: '20vw',
+               pointerEvents: 'none',
+               display: 'none',
+               zIndex: '0',
+               opacity: '0.9'
+            });
+            document.body.insertBefore(drawingSvg, document.body.firstChild);
+
+            const drawings = [
+               // 0: myself - minimalist figure
+               [
+                  'M 100 25 C 80 25 65 42 65 62 C 65 82 80 98 100 98 C 120 98 135 82 135 62 C 135 42 120 25 100 25',
+                  'M 100 98 L 100 230',
+                  'M 100 140 L 55 195',
+                  'M 100 140 L 145 195',
+                  'M 100 230 L 65 330',
+                  'M 100 230 L 135 330'
+               ],
+               // 1: workflow - connected nodes
+               [
+                  'M 100 40 m -18 0 a 18 18 0 1 0 36 0 a 18 18 0 1 0 -36 0',
+                  'M 40 160 m -18 0 a 18 18 0 1 0 36 0 a 18 18 0 1 0 -36 0',
+                  'M 160 160 m -18 0 a 18 18 0 1 0 36 0 a 18 18 0 1 0 -36 0',
+                  'M 100 280 m -18 0 a 18 18 0 1 0 36 0 a 18 18 0 1 0 -36 0',
+                  'M 86 54 L 54 146',
+                  'M 114 54 L 146 146',
+                  'M 40 178 L 84 266',
+                  'M 160 178 L 116 266',
+                  'M 58 160 L 142 160'
+               ],
+               // 2: kivi - mountain landscape
+               [
+                  'M 0 380 L 40 240 L 70 290 L 120 160 L 155 250 L 200 180 L 200 380',
+                  'M 0 380 L 30 320 L 55 345 L 95 270 L 130 320 L 170 285 L 200 310',
+                  'M 155 110 m -22 0 a 22 22 0 1 0 44 0 a 22 22 0 1 0 -44 0'
+               ],
+               // 3: spiral
+               [
+                  'M 100 200 C 100 185 115 170 130 170 C 150 170 165 188 165 205 C 165 228 145 250 120 250 C 90 250 65 225 65 195 C 65 158 95 130 135 130 C 175 130 200 165 200 205 C 200 250 168 285 125 285 C 75 285 40 245 40 195 C 40 140 80 100 140 100'
+               ],
+               // 4: parallel waves
+               [
+                  'M 20 80 Q 60 50 100 80 Q 140 110 180 80',
+                  'M 20 145 Q 60 115 100 145 Q 140 175 180 145',
+                  'M 20 210 Q 60 180 100 210 Q 140 240 180 210',
+                  'M 20 275 Q 60 245 100 275 Q 140 305 180 275',
+                  'M 20 340 Q 60 310 100 340 Q 140 370 180 340'
+               ],
+               // 5: concentric circles
+               [
+                  'M 100 200 m -15 0 a 15 15 0 1 0 30 0 a 15 15 0 1 0 -30 0',
+                  'M 100 200 m -45 0 a 45 45 0 1 0 90 0 a 45 45 0 1 0 -90 0',
+                  'M 100 200 m -75 0 a 75 75 0 1 0 150 0 a 75 75 0 1 0 -150 0',
+                  'M 100 200 m -105 0 a 105 105 0 1 0 210 0 a 105 105 0 1 0 -210 0'
+               ],
+               // 6: cross-hatch
+               [
+                  'M 20 40 L 180 360', 'M 70 40 L 180 280', 'M 120 40 L 180 200',
+                  'M 20 120 L 130 360', 'M 20 200 L 80 360',
+                  'M 180 40 L 20 360', 'M 130 40 L 20 280', 'M 80 40 L 20 200',
+                  'M 180 120 L 70 360', 'M 180 200 L 120 360'
+               ],
+               // 7: arches
+               [
+                  'M 15 340 Q 15 160 100 160 Q 185 160 185 340',
+                  'M 45 340 Q 45 215 100 215 Q 155 215 155 340',
+                  'M 75 340 Q 75 270 100 270 Q 125 270 125 340',
+                  'M 100 160 L 100 60',
+                  'M 75 105 L 125 105'
+               ],
+               // 8: starburst
+               [
+                  'M 100 200 L 100 60', 'M 100 200 L 100 340',
+                  'M 100 200 L 30 130', 'M 100 200 L 170 270',
+                  'M 100 200 L 170 130', 'M 100 200 L 30 270',
+                  'M 100 200 L 10 200', 'M 100 200 L 190 200',
+                  'M 100 200 L 50 85', 'M 100 200 L 150 315',
+                  'M 100 200 L 150 85', 'M 100 200 L 50 315'
+               ]
+            ];
+
+            function renderDrawing(index) {
+               drawingSvg.innerHTML = '';
+               const paths = drawings[index];
+               if (!paths) { drawingSvg.style.display = 'none'; return; }
+               paths.forEach(d => {
+                  const p = document.createElementNS(svgNS, 'path');
+                  p.setAttribute('d', d);
+                  p.setAttribute('stroke', '#ffffff');
+                  p.setAttribute('fill', 'none');
+                  p.setAttribute('stroke-width', '2');
+                  p.setAttribute('stroke-linecap', 'round');
+                  p.setAttribute('stroke-linejoin', 'round');
+                  drawingSvg.appendChild(p);
+               });
+               drawingSvg.style.display = 'block';
+            }
 
             // Make sure main content sits above the overlay
             const main = document.getElementById('iyv1');
@@ -286,6 +393,7 @@ Turkish (Native) · English (Proficient) · German (A2)
                } else {
                   overlay.style.display = 'none';
                }
+               renderDrawing(index);
                document.getElementById('ilsj').style.overflowY = '';
             }
 
