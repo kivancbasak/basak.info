@@ -51,6 +51,85 @@
                "Lacus maecenas ligula nisl arcu ipsum nam ornare primis commodo in dignissim fringilla. Dui laoreet montes sed tempor proin tortor luctus aliquam potenti per taciti non. Arcu mollis pulvinar magna massa convallis mollis posuere molestie mauris dapibus eleifend parturient. Senectus lacus mollis blandit mollis risus nec sociis erat mollis morbi proin consequat. Scelerisque hac platea in consequat fermentum hendrerit erat et sociosqu venenatis sit justo. Praesent ultrices mollis himenaeos pharetra diam eleifend egestas orci malesuada suscipit adipiscing natoque. Fusce turpis netus auctor ligula condimentum quis malesuada urna nascetur ipsum rutrum himenaeos. Fringilla sit tempor laoreet nec vestibulum nunc nisi platea integer commodo nam dictumst. Rutrum volutpat mi sagittis risus ullamcorper vestibulum ipsum dignissim sociis molestie arcu quam. Commodo varius condimentum pellentesque per nulla sem est etiam imperdiet vulputate dapibus ligula."
             ];
 
+            const cvFallbackHTML = `<div style="text-align:left;">
+<b>EXPERIENCE</b><br><br>
+<b>Group 1848</b> — Cost Control/Project Management Consultant<br>
+<i>Mar 2025 - May 2026</i><br>
+Audited cost control systems of Group 1848, one of the biggest independent gastrobusinesses in İstanbul, followed with a permanent partnership in project management and business development<br><br>
+<b>Kivi Strategical Planning</b> — Consultant<br>
+<i>Jan 2024 -</i><br>
+Contributed various development and projects, and oversaw technical infrastructure to related projects<br><br>
+<b>Hokus Film Production Company</b> — Producer / Project Manager<br>
+<i>Nov 2022 - Mar 2024</i><br>
+Produced and designed several advertisement campaigns, worked on the companies new methodologies on running projects and management<br><br>
+<b>Istanbul Metropolitan Municipality (IBB)</b> — Project Coordinator / Consultant<br>
+<i>Feb 2019 - Nov 2022</i><br>
+Oversaw creation, development and coordination of urban, architecture and cultural projects for the city of Istanbul for the Department of Surveys and Projects<br><br>
+<b>Development Agency of Western Black Sea Region (BAKKA)</b> — Project Coordinator<br>
+<i>Jan 2018 - Feb 2019</i><br>
+Developed and run a framework for an excessive research programme and strategies for cultural reutilization of the industrial heritage of Zonguldak, Karabük and Bartın. <i>Industrial Heritage of Western Black Sea Region Project</i><br><br>
+<b>Kivi Strategical Planning</b> — Project Developer<br>
+<i>2017-2019</i><br>
+Created culture and development projects and strategies for the mayor/governorship of the cities of Zonguldak, Çanakkale and Balıkesir.<br><br>
+<b>Pergamon Archaeological Excavations</b> — Senior Architect<br>
+<i>2013-2018</i><br>
+Responsible for several documentation projects and field operations.<br><br>
+<b>Freie Universität Berlin</b> — Guest Researcher<br>
+<i>2015</i><br>
+Research and publication of the "Lower Agora of Pergamon" project.<br><br>
+<b>Aphrodisias Archaeological Excavations</b> — Senior Architect / Site Manager<br>
+<i>2009-2016</i><br>
+Responsible for several restoration projects, overall maintenance and field operations.<br><br>
+<b>Arkitera Architectural Center</b> — Events Specialist<br>
+<i>2008-2013</i><br>
+Helped to organize series of architecture culture and development events, worked as field coordinator: eg. ArkiMEET, ArkiPARC, BuildIST<br><br>
+<b>EDUCATION</b><br><br>
+<b>İstanbul Technical University</b> — PhD<br>
+<i>September 2018 — ongoing</i><br>
+Doctorate studies on architecture history.<br><br>
+<b>İstanbul Technical University</b> — Masters (MSc)<br>
+<i>September 2013 - June 2017</i><br>
+Master studies on architecture history.<br><br>
+<b>İstanbul Technical University</b> — Bachelor<br>
+<i>September 2005 — June 2011</i><br>
+Bachelor in architecture.<br><br>
+<b>SKILLS</b><br>
+Proficient in: CAD, GIS, Photoshop, Illustrator, Indesign, Office/like<br>
+Certificates in: PMP, Data Analytics, Project Management, Commercial Drone Piloting<br><br>
+<b>AWARDS</b><br>
+<i>Architecture:</i> 2nd prize: Kadikoy Square Competition Chamber of Architects. 3rd prize: ArchiPrix 2013. Honorable Mentions: Cuhadaroglu Aluminum Comp. 2011, Prosteel 2010, Sisli High School 2009, evOo 2008<br>
+<i>Chess:</i> National Championship Top 3 (2002, 2003, 2004) (2375 elo), Turkey Blitz National Top 8 (2004, 2008, 2010) (2298 elo)<br><br>
+<b>LANGUAGES</b><br>
+Turkish (Native) · English (Proficient) · German (A2)
+</div>`;
+
+            const GDOC_ID = '132pImzvYU5ahmFvuoBluwR1Y-EQLQz9Lbj4dv_w4oVI';
+
+            async function fetchCVFromDrive() {
+               try {
+                  const res = await fetch('https://docs.google.com/document/d/' + GDOC_ID + '/pub');
+                  if (!res.ok) return null;
+                  const html = await res.text();
+                  const parser = new DOMParser();
+                  const doc = parser.parseFromString(html, 'text/html');
+                  const bodyEl = doc.body;
+                  if (!bodyEl) return null;
+                  bodyEl.querySelectorAll('[style]').forEach(el => el.removeAttribute('style'));
+                  bodyEl.querySelectorAll('style, script, link').forEach(el => el.remove());
+                  return '<div style="text-align:left;">' + bodyEl.innerHTML + '</div>';
+               } catch (e) {
+                  return null;
+               }
+            }
+
+            async function showCV() {
+               const container = document.getElementById('ilsj');
+               container.style.overflowY = 'auto';
+               descriptionText.innerHTML = '<i>Loading...</i>';
+               const driveContent = await fetchCVFromDrive();
+               descriptionText.innerHTML = driveContent || cvFallbackHTML;
+            }
+
             // Preserve original HTML so bold markup returns after hover
             const originalDescription = descriptionText.innerHTML;
 
@@ -207,6 +286,7 @@
                } else {
                   overlay.style.display = 'none';
                }
+               document.getElementById('ilsj').style.overflowY = '';
             }
 
             links.forEach((link, index) => {
@@ -217,6 +297,14 @@
                   e.preventDefault();
                   showLinkContent(index);
                });
+            });
+
+            descriptionText.addEventListener('click', (e) => {
+               const a = e.target.closest('a');
+               if (a && a.href && a.href.includes('cv_basak_latest')) {
+                  e.preventDefault();
+                  showCV();
+               }
             });
          });
 
